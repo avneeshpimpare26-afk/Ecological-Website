@@ -1,23 +1,20 @@
+
 const form = document.getElementById("workshopForm");
 const successBox = document.getElementById("successBox");
 const dob = document.getElementById("dob");
 
+// Set today's date as the maximum date of birth
 if (dob) {
     const today = new Date();
-    dob.max = today.toISOString().split("T")[0];
+    const localDate =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+
+    dob.max = localDate;
 }
 
-function showError(id, show) {
-    const el = document.getElementById(id);
-    if (el) {
-        el.style.display = show ? "block" : "none";
-    }
-}
-function setFieldStatus(field, valid) {
-    if (field) {
-        field.style.borderColor = valid ? "" : "#d85d50";
-    }
-}
+// Display validation messages
 function setCustomError(field, message) {
     if (!field) return;
 
@@ -29,12 +26,15 @@ function setCustomError(field, message) {
         error.style.color = "#d85d50";
         error.style.display = "block";
         error.style.marginTop = "5px";
+
         field.parentNode.appendChild(error);
     }
 
     error.textContent = message;
     error.style.display = message ? "block" : "none";
+}
 
+// Clear validation messages
 function clearCustomError(field) {
     if (!field) return;
 
@@ -45,8 +45,16 @@ function clearCustomError(field) {
     }
 }
 
+// Change input border according to validation
+function setFieldStatus(field, valid) {
+    if (field) {
+        field.style.borderColor = valid ? "" : "#d85d50";
+    }
+}
+
 if (form) {
     form.addEventListener("submit", function (event) {
+
         event.preventDefault();
 
         const first = document.getElementById("firstName");
@@ -54,6 +62,7 @@ if (form) {
         const email = document.getElementById("email");
         const phone = document.getElementById("phone");
         const city = document.getElementById("city");
+        const occupation = document.getElementById("occupation");
         const consent = document.getElementById("consent");
 
         const firstValue = first.value.trim();
@@ -61,92 +70,57 @@ if (form) {
         const emailValue = email.value.trim();
         const phoneValue = phone.value.trim();
         const cityValue = city.value.trim();
-         
+
         const namePattern = /^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/;
-
         const cityPattern = /^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/;
-
         const phonePattern = /^[6-9][0-9]{9}$/;
 
+        // First name validation
         let firstOK = true;
 
         if (firstValue === "") {
             firstOK = false;
             setCustomError(first, "First name is required.");
-        } 
-        else if (!namePattern.test(firstValue)) {
+        } else if (!namePattern.test(firstValue)) {
             firstOK = false;
-            setCustomError(
-                first,
-                "Wrong first name. Use letters only. Numbers and special symbols are not allowed."
-            );
-        } 
-        else if (firstValue.length < 2) {
+            setCustomError(first, "Use letters only. Numbers and special symbols are not allowed.");
+        } else if (firstValue.length < 2 || firstValue.length > 40) {
             firstOK = false;
-            setCustomError(
-                first,
-                "First name must contain at least 2 letters."
-            );
-        } 
-        else if (firstValue.length > 40) {
-            firstOK = false;
-            setCustomError(
-                first,
-                "First name must not contain more than 40 characters."
-            );
-        }
-         else {
+            setCustomError(first, "First name must contain 2 to 40 characters.");
+        } else {
             clearCustomError(first);
         }
 
+        // Last name validation
         let lastOK = true;
 
         if (lastValue === "") {
             lastOK = false;
             setCustomError(last, "Last name is required.");
-        } 
-        else if (!namePattern.test(lastValue)) {
+        } else if (!namePattern.test(lastValue)) {
             lastOK = false;
-            setCustomError(
-                last,
-                "Wrong last name. Use letters only. Numbers and special symbols are not allowed."
-            );
-        } 
-        else if (lastValue.length < 2) {
+            setCustomError(last, "Use letters only. Numbers and special symbols are not allowed.");
+        } else if (lastValue.length < 2 || lastValue.length > 40) {
             lastOK = false;
-            setCustomError(
-                last,
-                "Last name must contain at least 2 letters."
-            );
-        } 
-        else if (lastValue.length > 40) {
-            lastOK = false;
-            setCustomError(
-                last,
-                "Last name must not contain more than 40 characters."
-            );
-        }
-         else {
+            setCustomError(last, "Last name must contain 2 to 40 characters.");
+        } else {
             clearCustomError(last);
         }
 
+        // Email validation
         let emailOK = true;
 
         if (emailValue === "") {
             emailOK = false;
             setCustomError(email, "Email address is required.");
-        } 
-        else if (!email.validity.valid) {
+        } else if (!email.validity.valid) {
             emailOK = false;
-            setCustomError(
-                email,
-                "Wrong email address. Please enter a valid email such as example@gmail.com."
-            );
-        } 
-        else {
+            setCustomError(email, "Please enter a valid email address.");
+        } else {
             clearCustomError(email);
         }
 
+        // Phone number validation
         let phoneOK = true;
 
         if (phoneValue === "") {
@@ -154,26 +128,18 @@ if (form) {
             setCustomError(phone, "Phone number is required.");
         } else if (!/^[0-9]+$/.test(phoneValue)) {
             phoneOK = false;
-            setCustomError(
-                phone,
-                "Wrong phone number. Numbers only are allowed."
-            );
+            setCustomError(phone, "Numbers only are allowed.");
         } else if (phoneValue.length !== 10) {
             phoneOK = false;
-            setCustomError(
-                phone,
-                "Phone number must contain exactly 10 digits."
-            );
+            setCustomError(phone, "Phone number must contain exactly 10 digits.");
         } else if (!phonePattern.test(phoneValue)) {
             phoneOK = false;
-            setCustomError(
-                phone,
-                "Wrong phone number. It must start with 6, 7, 8 or 9."
-            );
+            setCustomError(phone, "Phone number must start with 6, 7, 8 or 9.");
         } else {
             clearCustomError(phone);
         }
 
+        // City validation
         let cityOK = true;
 
         if (cityValue === "") {
@@ -181,67 +147,61 @@ if (form) {
             setCustomError(city, "City is required.");
         } else if (!cityPattern.test(cityValue)) {
             cityOK = false;
-            setCustomError(
-                city,
-                "Wrong city name. Use letters only. Numbers and special symbols are not allowed."
-            );
-        } else if (cityValue.length < 2) {
+            setCustomError(city, "Use letters only for the city name.");
+        } else if (cityValue.length < 2 || cityValue.length > 50) {
             cityOK = false;
-            setCustomError(
-                city,
-                "City name must contain at least 2 letters."
-            );
-        } else if (cityValue.length > 50) {
-            cityOK = false;
-            setCustomError(
-                city,
-                "City name must not contain more than 50 characters."
-            );
+            setCustomError(city, "City name must contain 2 to 50 characters.");
         } else {
             clearCustomError(city);
         }
 
+        // Date of birth validation
         let dobOK = true;
 
         if (!dob || dob.value === "") {
             dobOK = false;
-
-            if (dob) {
-                setCustomError(
-                    dob,
-                    "Date of birth is required."
-                );
-            }
+            setCustomError(dob, "Date of birth is required.");
         } else {
-            const selectedDOB = new Date(dob.value + "T00:00:00");
-            const currentDate = new Date();
+            const today = new Date();
+            const todayString =
+                today.getFullYear() + "-" +
+                String(today.getMonth() + 1).padStart(2, "0") + "-" +
+                String(today.getDate()).padStart(2, "0");
 
-            currentDate.setHours(23, 59, 59, 999);
-
-            if (selectedDOB > currentDate) {
+            if (dob.value > todayString) {
                 dobOK = false;
-                setCustomError(
-                    dob,
-                    "Wrong date of birth. Date of birth cannot be in the future."
-                );
+                setCustomError(dob, "Date of birth cannot be in the future.");
             } else {
                 clearCustomError(dob);
             }
         }
 
+        // Occupation validation
+        const occupationOK = occupation && occupation.value !== "";
+
+        if (!occupationOK) {
+            setCustomError(occupation, "Please select your occupation.");
+        } else {
+            clearCustomError(occupation);
+        }
+
+        // Consent validation
         const consentOK = consent && consent.checked;
 
         if (!consentOK) {
             alert("Please accept the consent before registering.");
         }
 
+        // Update input borders
         setFieldStatus(first, firstOK);
         setFieldStatus(last, lastOK);
         setFieldStatus(email, emailOK);
         setFieldStatus(phone, phoneOK);
         setFieldStatus(city, cityOK);
         setFieldStatus(dob, dobOK);
+        setFieldStatus(occupation, occupationOK);
 
+        // Stop if any required field is invalid
         if (
             !firstOK ||
             !lastOK ||
@@ -249,12 +209,13 @@ if (form) {
             !phoneOK ||
             !cityOK ||
             !dobOK ||
+            !occupationOK ||
             !consentOK
-        )
-         {
+        ) {
             return;
         }
 
+        // Show success message
         if (successBox) {
             successBox.innerHTML = `
                 <strong>Registration Verified Successfully!</strong><br>
@@ -269,13 +230,15 @@ if (form) {
             });
         }
 
+        // Reset form after successful validation
         form.reset();
+
         setFieldStatus(first, true);
         setFieldStatus(last, true);
         setFieldStatus(email, true);
         setFieldStatus(phone, true);
         setFieldStatus(city, true);
         setFieldStatus(dob, true);
+        setFieldStatus(occupation, true);
     });
-  }
 }
