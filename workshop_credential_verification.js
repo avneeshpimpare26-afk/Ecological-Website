@@ -304,6 +304,20 @@ if (form) {
         ) {
             return;
         }
+        
+// Save registration in localStorage
+const registration = {
+    firstName: first.value.trim(),
+    lastName: last.value.trim(),
+    occupation: occupation.value,
+    date: new Date().toLocaleString()
+};
+
+saveRegistration(registration);
+
+// Refresh the registration list
+displayRegistrations();
+
 
         // Show success message
         if (successBox) {
@@ -332,3 +346,5 @@ if (form) {
         setFieldStatus(occupation, true);
     });
 }
+// Load previously saved registrations
+displayRegistrations();
