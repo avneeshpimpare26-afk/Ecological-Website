@@ -3,6 +3,96 @@ const form = document.getElementById("workshopForm");
 const successBox = document.getElementById("successBox");
 const dob = document.getElementById("dob");
 
+// LocalStorage key
+const STORAGE_KEY = "ecoJourneyRegistrations";
+
+// Get saved registrations
+function getRegistrations() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+}
+
+// Save a registration
+function saveRegistration(registration) {
+    const registrations = getRegistrations();
+
+    registrations.push(registration);
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(registrations)
+    );
+}
+
+// Display saved registrations
+function displayRegistrations() {
+    const list = document.getElementById("registrationList");
+    const count = document.getElementById("registrationCount");
+
+    if (!list || !count) return;
+
+    const registrations = getRegistrations();
+
+    count.textContent = "Total Registrations: " + registrations.length;
+    list.replaceChildren();
+
+    if (registrations.length === 0) {
+        list.textContent = "No registrations saved yet.";
+        return;
+    }
+
+    registrations.forEach((registration, index) => {
+        const card = document.createElement("div");
+        const heading = document.createElement("h3");
+        const details = document.createElement("p");
+        const date = document.createElement("p");
+        const deleteButton = document.createElement("button");
+
+        heading.textContent =
+            registration.firstName + " " + registration.lastName;
+
+        details.textContent =
+            "Occupation: " + registration.occupation;
+
+        date.textContent =
+            "Registered: " + registration.date;
+
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+
+        deleteButton.addEventListener("click", function () {
+            const saved = getRegistrations();
+
+            saved.splice(index, 1);
+
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(saved)
+            );
+
+            displayRegistrations();
+        });
+
+        card.appendChild(heading);
+        card.appendChild(details);
+        card.appendChild(date);
+        card.appendChild(deleteButton);
+
+        list.appendChild(card);
+    });
+}
+
+// Clear all saved registrations
+const clearButton = document.getElementById("clearRegistrations");
+
+if (clearButton) {
+    clearButton.addEventListener("click", function () {
+        if (confirm("Are you sure you want to delete all registrations?")) {
+            localStorage.removeItem(STORAGE_KEY);
+            displayRegistrations();
+        }
+    });
+}
+
 // Set today's date as the maximum date of birth
 if (dob) {
     const today = new Date();
